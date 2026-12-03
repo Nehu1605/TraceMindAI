@@ -1,30 +1,20 @@
-# TraceMind AI - Phase 1 runtime and test dependencies
-# Demo microservices
-fastapi==0.115.0
-uvicorn[standard]==0.32.0
-httpx==0.27.2
-pydantic==2.9.2
-pydantic-settings==2.5.2
-
-# Persistence
-psycopg2-binary==2.9.9
-
-# Metrics
-prometheus-client==0.21.0
-
-# Distributed tracing (OpenTelemetry)
-opentelemetry-api==1.27.0
-opentelemetry-sdk==1.27.0
-opentelemetry-exporter-otlp==1.27.0
-opentelemetry-instrumentation-fastapi==0.48b0
-opentelemetry-instrumentation-httpx==0.48b0
-
-# Dashboard (Streamlit)
-streamlit==1.39.0
-streamlit-agraph==0.0.45
-plotly==5.24.1
-networkx==3.3
-pandas==2.2.2
-
-# Testing
-pytest==8.3.3
+fastapi>=0.110
+uvicorn[standard]>=0.29
+httpx>=0.27
+python-multipart>=0.0.18             # multipart file uploads
+pydantic>=2.6
+neo4j>=5.20
+opentelemetry-proto>=1.25          # decodes OTLP/protobuf sent by OpenTelemetry SDKs
+# --- demo microservices + tests (not needed to run TraceMind itself) ---
+opentelemetry-api>=1.25
+opentelemetry-sdk>=1.25
+opentelemetry-exporter-otlp-proto-http>=1.25
+opentelemetry-instrumentation-fastapi>=0.46b0
+opentelemetry-instrumentation-httpx>=0.46b0
+prometheus-client>=0.20
+pytest>=8
+psutil>=5.9
+# --- optional ---
+# scikit-learn>=1.4      # impact_model.compare_models (trained churn comparison); detectors need no extra packages
+# xgboost>=2.0           # optional third model in compare_models
+# playwright>=1.44       # scripts/browser_test.py (then: playwright install chromium)

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceMind AI - Incident Investigation</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="5" cy="13" r="3" fill="#7DD3C7"/><circle cx="13" cy="6" r="3" fill="#F2B84B"/><circle cx="21" cy="13" r="3" fill="#E5604D"/><circle cx="13" cy="20" r="3" fill="#8FA8FF"/><path d="M5 13L13 6L21 13L13 20Z" fill="none" stroke="#9FB3C8" stroke-width="1.2"/></svg><span>TraceMind</span></div>
+    <a href="#/overview" data-nav="overview">Overview</a>
+    <a href="#/live" data-nav="live">Live now</a>
+    <a href="#/telemetry" data-nav="telemetry">Telemetry &amp; dependencies</a>
+    <a href="#/incidents" data-nav="incidents">Incidents</a>
+    <a href="#/churn" data-nav="churn">Customer impact &amp; predictions</a>
+    <a href="#/evaluation" data-nav="evaluation">Evaluation</a>
+    <a href="#/chaos" data-nav="chaos">Chaos lab</a>
+    <a href="#/connect" data-nav="connect">Connect an app</a>
+    <a href="#/system" data-nav="system">System &amp; AI</a>
+    <div class="rail-foot"><span id="health-dot" class="dot dot-unknown"></span><span id="health-text">checking…</span></div>
+  </nav>
+  <main><div id="dataset-bar"></div><div id="view" tabindex="-1"><p class="muted">Loading…</p></div></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Implementation Roadmap - status of every item
+
+Source: *TraceMind Implementation Roadmap* (26 Nov 2026). Legend:
+
+* **DONE-T** - implemented and its unit tests were **executed and passed** during the build (stdlib-only modules, run with a small pytest-free runner).
+* **DONE-U** - implemented; the HTTP/dashboard layer around it was compile/syntax-checked but **not executed** in the build sandbox (no FastAPI / browser there). Run `pytest` to confirm.
+* **VERIFY** - needs a real service. Script/config provided, **NOT RUN**. These stay "unverified" until you run them and keep the logs.
+* **NOT DONE** - deliberately not implemented; reason given.
+
+| # | Roadmap item | Status | Where | Notes |
+|---|---|---|---|---|
+| 1 | Explainable RCA (raw values, weights, contributions, quality factor; supporting/contradicting/missing; why lower; evidence links; "evidence strength" label) | DONE-T (engine + explain) / DONE-U (API + "Score breakdown" tab) | `explain.py`, `/api/incidents/{id}/rca/explanation` | Contributions are copied from the engine and re-added as a self-check (`reproduces`). Weights unchanged (30/20/15/15/10/10). |
+| 2 | Graph investigation (propagation, blast radius, critical deps, search, healthy-vs-incident compare, multiple origins, direction, sampling disclosure, history slider) | DONE-T (analysis) / DONE-U (API + "Investigate" tab) | `graph_analysis.py`, `/api/incidents/{id}/graph/analysis` | All paths labelled *association, not proof*. Slider is a per-bucket edge/failing-service list, not an animated graph. |
+| 3 | Incident-aware copilot: redaction, untrusted telemetry, claim-level checks, schema validation, deterministic fallback, suggestions separate from execution | DONE-T (guard) / DONE-U (wired into LLM calls) | `llm_guard.py`, `llm.py`, `graphrag.py`, `ai.py` | Claim check is **lexical** (wrong service / invented number / near-zero overlap rejected; weak overlap marked `uncertain`) - it is not semantic proof. **Conversational incident chat is NOT built** (explanations + suggestions only). Real-model quality: VERIFY. |
+| 4 | Historical incident intelligence | DONE-T (store, embed, retrieve, rank, diff) | `incident_memory.py`, `/api/incidents/{id}/similar`, `/api/memory` | Brute-force cosine in SQLite; hashing embedder by default, Ollama embeddings via `EMBED_MODEL`. FAISS / Qdrant / Neo4j vector index: **NOT DONE** (not needed at this scale; same embed->store->top-k interface). |
+| 5 | Anomaly detection & forecasting | DONE-T | `detectors.py`, `forecast.py`, `bench_scenarios.py`, `anomaly.py` | Baseline protection from active incidents is **ON in production detection** (`DETECT_PROTECT_BASELINE`). EWMA / CUSUM / classical decomposition / Isolation Forest / Holt-Winters are implemented and **benchmarked**, but not wired in as the default detector. "STL" is classical decomposition, not LOESS-STL. See `docs/benchmark_results.json`. |
+| 6 | Customer impact & risk | DONE-T (rename + failure ratio/p95/incident exposure, `churn_probability: null`) ; trained comparison DONE-T on synthetic labels | `churn.py`, `impact_model.py` | A real churn model needs YOUR labelled history; `compare_models` uses a time-ordered split and refuses leaky features. XGBoost is used only if installed. |
+| 7 | Incident lifecycle (7 states, severity, owner, notes, timestamps, notifications, recurring links, MTTD/MTTR definitions, postmortem draft) | DONE-T / DONE-U (API + "Lifecycle" tab) | `lifecycle.py`, `notify.py` | `resolved` requires telemetry-verified recovery or an explicit override with a note. Remediation is still approval-gated and dry-run only. Recurring links come from similar-incident retrieval. |
+| 8 | Authentication & security (RBAC, optional TOTP, workspaces, per-source ingestion keys, audit, rate limits, HTTPS, secret storage, telemetry masking) | DONE-T (auth service, RBAC decisions, TOTP vs RFC 6238 vector, keys, rate limiter, isolation via proxy+contextvars, masking) / DONE-U (middleware + endpoints) | `auth.py`, `masking.py`, `app.py`, `deploy/` | Off by default (`AUTH_ENABLED=false` = old behaviour). Workspace isolation = one SQLite file + one graph per workspace. TLS is via reverse proxy (Caddy file provided) - **not verified**. Neo4j per-workspace databases need Enterprise/Aura; otherwise each workspace falls back to its own in-memory graph (flagged). HTTP-level isolation tests exist in `tests/test_roadmap_api.py` but have **not been executed**. |
+| 9 | Backend scalability (background jobs, status/retry, retention, backpressure, dedupe) | DONE-T | `jobs.py`, `retention.py`, `app.py` | SQLite-backed in-process queue. PostgreSQL/TimescaleDB, Redis Streams, Kafka, OpenTelemetry Collector config: **NOT DONE** - the roadmap says benchmark first; run `scripts/load_test.py` and decide. |
+| 10 | Verify existing integrations (Neo4j, Ollama, Prometheus, GitHub/GitLab, real browser, load, soak) | **VERIFY - NOT RUN** | `scripts/verify_neo4j.py`, `verify_ollama.py`, `verify_prometheus.py`, `verify_vcs.py`, `browser_test.py`, `load_test.py`, `soak_test.py` | These cannot be run without the real services/browser; nothing is claimed about their results. |
+| 11 | Benchmarking & evaluation | DONE-T (metrics + harness + results) | `evaluation.py`, `scripts/run_benchmark.py`, `docs/benchmark_results.json`, dashboard "Evaluation" | Results are **measured on simulated scenarios** (80 RCA runs). Honest finding: every configuration scored identically (the scenarios are too easy) - harder labelled scenarios are required before any claim about weights/graph. LLM factual accuracy: needs a real model + human labels. |
+
+## Phase checklist (roadmap section 12)
+
+**Phase 1 - Core reliability**: Verify real Neo4j `VERIFY` · Verify real Ollama `VERIFY` · RCA evidence breakdown `DONE` · LLM evidence validation `DONE (lexical)` · Real-browser testing `VERIFY`
+**Phase 2 - AI and ML**: Anomaly detection `DONE (benchmarked, not default)` · Historical similarity `DONE` · Incident-aware copilot `PARTIAL (no chat)` · Failure forecasting `DONE` · Benchmark dashboard `DONE`
+**Phase 3 - Complete application**: Auth & RBAC `DONE` · Workspaces `DONE` · Lifecycle `DONE` · Postmortem reports `DONE (draft)` · Notifications `DONE (webhook/SMTP/log)`
+**Phase 4 - Production readiness**: Background workers `DONE` · Database scalability `NOT DONE (benchmark first)` · Load testing `VERIFY` · Telemetry retention `DONE` · Deployment configuration `DONE-U (not verified)`
+
+## Known gaps / things to be aware of
+
+1. The existing `pytest` suite and the new HTTP tests were not run here (no FastAPI/pytest). 63 existing engine-level tests were run with a shim and passed except those needing a live server/Neo4j/OpenTelemetry; one real regression (duck-typed LLM clients) was found and fixed. Run the full suite before relying on anything.
+2. `DETECT_PROTECT_BASELINE=true` changes production detection behaviour when an incident is active. Set it to `false` to restore the old behaviour if a test or workflow depends on it.
+3. Existing incidents created before this change have no `rca_explanation`; re-run `/investigate`.
+4. Customer ids that look like e-mail addresses are masked in the churn AI context, so the model's per-customer insights for them are rejected as unknown ids.

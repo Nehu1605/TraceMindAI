@@ -1,0 +1,681 @@
+{
+  "graph_backend": "memory",
+  "results": [
+    {
+      "scenario": "1. Normal operation",
+      "checks": [
+        {
+          "check": "no anomalies detected",
+          "status": "PASS",
+          "detail": "{'anomalies_detected': 0, 'new_anomalies': 0, 'incidents_investigated': [], 'reports': 0}"
+        },
+        {
+          "check": "no incidents created",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "dashboard overview shows 4 services",
+          "status": "PASS",
+          "detail": "['checkout-service', 'database-service', 'payment-service', 'user-service']"
+        },
+        {
+          "check": "all services healthy",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'healthy'), ('database-service', 'healthy'), ('payment-service', 'healthy'), ('user-service', 'healthy')]"
+        },
+        {
+          "check": "trace + log ingestion report real data",
+          "status": "PASS",
+          "detail": "({'status': 'ok', 'accepted': 4600, 'rejected': 0, 'detail': 'last batch 1s ago'}, {'status': 'ok', 'accepted': 628, 'rejected': 0, 'detail': 'last batch 2s ago'})"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 29.1
+    },
+    {
+      "scenario": "10. DB connection pool exhaustion",
+      "checks": [
+        {
+          "check": "incident auto-created by detector",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "anomaly type http_5xx_spike on database-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'http_5xx_spike'), ('database-service', 'http_5xx_spike'), ('payment-service', 'http_5xx_spike'), ('user-service', 'http_5xx_spike')]"
+        },
+        {
+          "check": "incident has id, severity, window, status",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "investigation triggered automatically (status rca_complete)",
+          "status": "PASS",
+          "detail": "rca_complete"
+        },
+        {
+          "check": "pipeline steps all ok",
+          "status": "PASS",
+          "detail": "[{'step': 'correlate', 'status': 'ok', 'ms': 192}, {'step': 'graph_build', 'status': 'ok', 'ms': 11}, {'step': 'rca_rank', 'status': 'ok', 'ms': 28}, {'step': 'graph_rag_retrieve', 'status': 'ok', 'ms': 2}, {'step': 'graph_build_extra_traces', 'status': 'ok', 'ms': 12}, {'step': 'graph_rag_retrieve_"
+        },
+        {
+          "check": "top cause database-service",
+          "status": "PASS",
+          "detail": "database-service"
+        },
+        {
+          "check": "classified database_connection_failure from 'too many connections'",
+          "status": "PASS",
+          "detail": "database_connection_failure"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 38.1
+    },
+    {
+      "scenario": "11. Bad deployment (checkout-service v2.3.1) auto-recorded by the release",
+      "checks": [
+        {
+          "check": "incident auto-created by detector",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "anomaly type http_5xx_spike on checkout-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'http_5xx_spike'), ('user-service', 'http_5xx_spike')]"
+        },
+        {
+          "check": "incident has id, severity, window, status",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "investigation triggered automatically (status rca_complete)",
+          "status": "PASS",
+          "detail": "rca_complete"
+        },
+        {
+          "check": "pipeline steps all ok",
+          "status": "PASS",
+          "detail": "[{'step': 'correlate', 'status': 'ok', 'ms': 227}, {'step': 'graph_build', 'status': 'ok', 'ms': 7}, {'step': 'rca_rank', 'status': 'ok', 'ms': 2}, {'step': 'graph_rag_retrieve', 'status': 'ok', 'ms': 2}]"
+        },
+        {
+          "check": "top cause checkout-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 0.998), ('user-service', 0.18)]"
+        },
+        {
+          "check": "cause = unhandled_exception (NullPointerException log)",
+          "status": "PASS",
+          "detail": "unhandled_exception"
+        },
+        {
+          "check": "deployment v2.3.1 attached + commit evidence",
+          "status": "PASS",
+          "detail": "[{'evidence_id': 'deployment:dep-67562c36', 'version': 'v2.3.1', 'commit_sha': 'd0e6fdad1b5c7be88bca77b48a08198843a420f5', 'ts': '2026-11-22T06:11:09.062+00:00', 'minutes_before_first_failure': 0.0, 'commit_evidence_id': 'commit:d0e6fdad1b5c7be88bca77b48a08198843a420f5', 'caveat': 'temporal associat"
+        },
+        {
+          "check": "rollback is only a proposal",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "live narrative mentions the deployment",
+          "status": "PASS",
+          "detail": "['New service discovered: checkout-service started sending telemetry within the last 2 minutes.', 'New service discovered: database-service started sending telemetry within the last 2 minutes.', 'New service discovered: payment-service started sending telemetry within the last 2 minutes.', 'Active i"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 37.5
+    },
+    {
+      "scenario": "12. Memory leak (payment-service) -> out-of-memory failures",
+      "checks": [
+        {
+          "check": "early warning: memory growth flagged BEFORE/while failing",
+          "status": "PASS",
+          "detail": "[{'service': 'payment-service', 'signal': 'process.memory.mb', 'current': 326.499, 'projected': 870.847, 'threshold': None, 'eta_s': None, 'horizon_s': 90.0, 'confidence': 'medium', 'method': 'monotonic growth over 11 stored samples', 'message': 'payment-service: memory (MB) has grown steadily (75 \u2192"
+        },
+        {
+          "check": "incident created",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "top cause payment-service, resource_exhaustion",
+          "status": "PASS",
+          "detail": "('payment-service', 'resource_exhaustion')"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 65.5
+    },
+    {
+      "scenario": "13. Live view + churn risk + connect info (real telemetry)",
+      "checks": [
+        {
+          "check": "live snapshot has narrative about telemetry arriving",
+          "status": "PASS",
+          "detail": "['In the last 30 s TraceMind received 4600 spans (153.3/s), 629 logs (21.0/s) and 48 metric points from 4 service(s). Simulated demo services: checkout-service, database-service, payment-service, user-service.', 'Healthy: checkout-service (6.93 req/s, p95 216 ms); database-service (6.93 req/s, p95 1"
+        },
+        {
+          "check": "live shows 4 services with request counts",
+          "status": "PASS",
+          "detail": "[('checkout-service', 208), ('database-service', 208), ('payment-service', 208), ('user-service', 208)]"
+        },
+        {
+          "check": "origin labelled simulated for demo services",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "churn: customers identified from real span attribute",
+          "status": "PASS",
+          "detail": "{'customers_analysed': 38, 'high': 4, 'medium': 24, 'low': 10, 'total_requests': 252, 'total_failures': 48, 'at_risk_by_root_cause_service': {'database-service': 28}}"
+        },
+        {
+          "check": "churn: at-risk customers traced to database-service",
+          "status": "PASS",
+          "detail": "{'customers_analysed': 38, 'high': 4, 'medium': 24, 'low': 10, 'total_requests': 252, 'total_failures': 48, 'at_risk_by_root_cause_service': {'database-service': 28}}"
+        },
+        {
+          "check": "churn: disclaimer states it is a heuristic",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "connect lists discovered services with origin",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "connect gives python/node/java snippets",
+          "status": "PASS",
+          "detail": ""
+        }
+      ],
+      "status": "PASS",
+      "seconds": 37.4
+    },
+    {
+      "scenario": "2. Latency spike (payment-service +1500ms)",
+      "checks": [
+        {
+          "check": "incident auto-created by detector",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "anomaly type latency_spike on payment-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'latency_spike'), ('payment-service', 'latency_spike'), ('user-service', 'latency_spike')]"
+        },
+        {
+          "check": "incident has id, severity, window, status",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "investigation triggered automatically (status rca_complete)",
+          "status": "PASS",
+          "detail": "rca_complete"
+        },
+        {
+          "check": "pipeline steps all ok",
+          "status": "PASS",
+          "detail": "[{'step': 'correlate', 'status': 'ok', 'ms': 196}, {'step': 'graph_build', 'status': 'ok', 'ms': 9}, {'step': 'rca_rank', 'status': 'ok', 'ms': 2}, {'step': 'graph_rag_retrieve', 'status': 'ok', 'ms': 2}, {'step': 'graph_build_extra_traces', 'status': 'ok', 'ms': 10}, {'step': 'graph_rag_retrieve_re"
+        },
+        {
+          "check": "RCA verdict suspected, top cause payment-service",
+          "status": "PASS",
+          "detail": "('suspected', 'payment-service')"
+        },
+        {
+          "check": "cause classified as latency_regression",
+          "status": "PASS",
+          "detail": "latency_regression"
+        },
+        {
+          "check": "supporting span evidence present",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "callers ranked lower (checkout/user not top)",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "candidate status is 'suspected' (never confirmed)",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "graph has Service/Span/Trace/LogEvent/Anomaly/Incident nodes",
+          "status": "PASS",
+          "detail": "{'Incident', 'Span', 'Anomaly', 'Service', 'LogEvent', 'Trace'}"
+        },
+        {
+          "check": "graph has SERVICE_CALLS, PRODUCED_SPAN, CHILD_OF, DETECTED_ANOMALY, ASSOCIATED_WITH_INCIDENT",
+          "status": "PASS",
+          "detail": "{'HAS_SPAN', 'SERVICE_CALLS', 'OCCURRED_BEFORE', 'DEPENDS_ON', 'PRODUCED_SPAN', 'CHILD_OF', 'DETECTED_ANOMALY', 'GENERATED_LOG', 'ASSOCIATED_WITH_INCIDENT'}"
+        },
+        {
+          "check": "graph has node 'service:payment-service'",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "temporal nodes carry ts_ns timestamps",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "Graph-RAG: every cited evidence id exists in the graph",
+          "status": "PASS",
+          "detail": "[]"
+        },
+        {
+          "check": "traces API returns slow traces with spans",
+          "status": "PASS",
+          "detail": "30"
+        },
+        {
+          "check": "metrics API returns anomalies + dependency edges",
+          "status": "PASS",
+          "detail": ""
+        }
+      ],
+      "status": "PASS",
+      "seconds": 39.5
+    },
+    {
+      "scenario": "3. HTTP 500 failure (payment-service)",
+      "checks": [
+        {
+          "check": "incident auto-created by detector",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "anomaly type http_5xx_spike on payment-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'http_5xx_spike'), ('payment-service', 'http_5xx_spike'), ('user-service', 'http_5xx_spike')]"
+        },
+        {
+          "check": "incident has id, severity, window, status",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "investigation triggered automatically (status rca_complete)",
+          "status": "PASS",
+          "detail": "rca_complete"
+        },
+        {
+          "check": "pipeline steps all ok",
+          "status": "PASS",
+          "detail": "[{'step': 'correlate', 'status': 'ok', 'ms': 193}, {'step': 'graph_build', 'status': 'ok', 'ms': 14}, {'step': 'rca_rank', 'status': 'ok', 'ms': 3}, {'step': 'graph_rag_retrieve', 'status': 'ok', 'ms': 3}]"
+        },
+        {
+          "check": "top cause payment-service",
+          "status": "PASS",
+          "detail": "payment-service"
+        },
+        {
+          "check": "cause = unhandled_exception",
+          "status": "PASS",
+          "detail": "unhandled_exception"
+        },
+        {
+          "check": "log evidence cites the KeyError log",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "log linked by exact trace_id+span_id",
+          "status": "PASS",
+          "detail": "['trace_id+span_id', 'trace_id+span_id', 'trace_id+span_id', 'trace_id+span_id', 'trace_id+span_id']"
+        },
+        {
+          "check": "checkout & user listed as impacted",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "graph has Service/Span/Trace/LogEvent/Anomaly/Incident nodes",
+          "status": "PASS",
+          "detail": "{'Service', 'Anomaly', 'Incident', 'Error', 'Span', 'Trace', 'LogEvent'}"
+        },
+        {
+          "check": "graph has SERVICE_CALLS, PRODUCED_SPAN, CHILD_OF, DETECTED_ANOMALY, ASSOCIATED_WITH_INCIDENT",
+          "status": "PASS",
+          "detail": "{'DEPENDS_ON', 'PRODUCED_SPAN', 'SERVICE_CALLS', 'HAS_SPAN', 'CHILD_OF', 'ASSOCIATED_WITH_INCIDENT', 'EXPERIENCED_ERROR', 'DETECTED_ANOMALY', 'OCCURRED_BEFORE', 'GENERATED_LOG'}"
+        },
+        {
+          "check": "graph has node 'service:payment-service'",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "temporal nodes carry ts_ns timestamps",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "Graph-RAG: every cited evidence id exists in the graph",
+          "status": "PASS",
+          "detail": "[]"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 37.5
+    },
+    {
+      "scenario": "4. Database connection failure",
+      "checks": [
+        {
+          "check": "incident auto-created by detector",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "anomaly type http_5xx_spike on database-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'http_5xx_spike'), ('database-service', 'http_5xx_spike'), ('payment-service', 'http_5xx_spike'), ('user-service', 'http_5xx_spike')]"
+        },
+        {
+          "check": "incident has id, severity, window, status",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "investigation triggered automatically (status rca_complete)",
+          "status": "PASS",
+          "detail": "rca_complete"
+        },
+        {
+          "check": "pipeline steps all ok",
+          "status": "PASS",
+          "detail": "[{'step': 'correlate', 'status': 'ok', 'ms': 289}, {'step': 'graph_build', 'status': 'ok', 'ms': 22}, {'step': 'rca_rank', 'status': 'ok', 'ms': 4}, {'step': 'graph_rag_retrieve', 'status': 'ok', 'ms': 6}]"
+        },
+        {
+          "check": "top cause is database-service (not the callers that error later)",
+          "status": "PASS",
+          "detail": "database-service"
+        },
+        {
+          "check": "cause = database_connection_failure",
+          "status": "PASS",
+          "detail": "database_connection_failure"
+        },
+        {
+          "check": "log evidence mentions Connection refused",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "payment, checkout and user impacted",
+          "status": "PASS",
+          "detail": "{'checkout-service', 'user-service', 'payment-service'}"
+        },
+        {
+          "check": "dependency chain user->checkout->payment->database discovered from traces",
+          "status": "PASS",
+          "detail": "{('checkout-service', 'payment-service'), ('user-service', 'checkout-service'), ('payment-service', 'database-service')}"
+        },
+        {
+          "check": "caller services have much lower evidence strength",
+          "status": "PASS",
+          "detail": "[('database-service', 0.9), ('payment-service', 0.347), ('checkout-service', 0.263), ('user-service', 0.18)]"
+        },
+        {
+          "check": "remediation recommendations exist, all require approval and none executed",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "graph has Service/Span/Trace/LogEvent/Anomaly/Incident nodes",
+          "status": "PASS",
+          "detail": "{'Incident', 'Span', 'Error', 'Anomaly', 'Service', 'LogEvent', 'Trace'}"
+        },
+        {
+          "check": "graph has SERVICE_CALLS, PRODUCED_SPAN, CHILD_OF, DETECTED_ANOMALY, ASSOCIATED_WITH_INCIDENT",
+          "status": "PASS",
+          "detail": "{'HAS_SPAN', 'SERVICE_CALLS', 'OCCURRED_BEFORE', 'DEPENDS_ON', 'PRODUCED_SPAN', 'EXPERIENCED_ERROR', 'CHILD_OF', 'DETECTED_ANOMALY', 'GENERATED_LOG', 'ASSOCIATED_WITH_INCIDENT'}"
+        },
+        {
+          "check": "graph has node 'service:database-service'",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "temporal nodes carry ts_ns timestamps",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "Graph-RAG: every cited evidence id exists in the graph",
+          "status": "PASS",
+          "detail": "[]"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 37.8
+    },
+    {
+      "scenario": "5. Recent deployment (association, not blind blame)",
+      "checks": [
+        {
+          "check": "incident auto-created by detector",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "anomaly type http_5xx_spike on payment-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'http_5xx_spike'), ('payment-service', 'http_5xx_spike'), ('user-service', 'http_5xx_spike')]"
+        },
+        {
+          "check": "incident has id, severity, window, status",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "investigation triggered automatically (status rca_complete)",
+          "status": "PASS",
+          "detail": "rca_complete"
+        },
+        {
+          "check": "pipeline steps all ok",
+          "status": "PASS",
+          "detail": "[{'step': 'correlate', 'status': 'ok', 'ms': 200}, {'step': 'graph_build', 'status': 'ok', 'ms': 37}, {'step': 'rca_rank', 'status': 'ok', 'ms': 3}, {'step': 'graph_rag_retrieve', 'status': 'ok', 'ms': 4}]"
+        },
+        {
+          "check": "payment deployment attached to top cause",
+          "status": "PASS",
+          "detail": "[{'evidence_id': 'deployment:dep-9fe4c6c3', 'version': 'v2.4.0', 'commit_sha': 'a1b2c3d4e5f6a7b8c9d0', 'ts': '2026-11-22T06:03:50.534+00:00', 'minutes_before_first_failure': 0.3, 'commit_evidence_id': 'commit:a1b2c3d4e5f6a7b8c9d0', 'caveat': 'temporal association only; does not prove this change cau"
+        },
+        {
+          "check": "attachment carries 'association only' caveat",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "commit evidence attached",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "payment deployment marked implicated",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "unrelated user-service deployment NOT implicated",
+          "status": "PASS",
+          "detail": "Deployed after the first failure evidence, or outside the lookback; not considered a cause."
+        },
+        {
+          "check": "a rollback recommendation exists and is NOT executed",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "deployment with healthy traffic creates no incident",
+          "status": "PASS",
+          "detail": ""
+        }
+      ],
+      "status": "PASS",
+      "seconds": 75.0
+    },
+    {
+      "scenario": "6. Incomplete telemetry (database-service never exported telemetry, logs lost)",
+      "checks": [
+        {
+          "check": "incident still created from remaining telemetry",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "gaps reported (no_logs)",
+          "status": "PASS",
+          "detail": "{'service_without_logs', 'unobserved_callee', 'no_logs'}"
+        },
+        {
+          "check": "does NOT invent database-service as a cause without evidence",
+          "status": "PASS",
+          "detail": "payment-service"
+        },
+        {
+          "check": "confidence capped (not 'likely') because logs are missing",
+          "status": "PASS",
+          "detail": "(0.442, 'weak')"
+        },
+        {
+          "check": "correlation quality reduced",
+          "status": "PASS",
+          "detail": "0.85"
+        },
+        {
+          "check": "report is still generated with explanation",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "every cited span exists in the telemetry store (nothing fabricated)",
+          "status": "PASS",
+          "detail": "[]"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 37.6
+    },
+    {
+      "scenario": "7. No identifiable root cause (all traffic stops; no failing telemetry exists)",
+      "checks": [
+        {
+          "check": "service_unavailable anomaly raised an incident",
+          "status": "PASS",
+          "detail": "['service_unavailable', 'service_unavailable', 'service_unavailable', 'service_unavailable']"
+        },
+        {
+          "check": "verdict is inconclusive",
+          "status": "PASS",
+          "detail": "inconclusive"
+        },
+        {
+          "check": "no root-cause service asserted",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "explanation states root cause could not be determined",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "recommendation is to collect more telemetry",
+          "status": "PASS",
+          "detail": ""
+        }
+      ],
+      "status": "PASS",
+      "seconds": 45.1
+    },
+    {
+      "scenario": "8. Remediation safety + API protection",
+      "checks": [
+        {
+          "check": "execute WITHOUT approval is refused (409)",
+          "status": "PASS",
+          "detail": "{\"detail\":\"remediation must be explicitly approved before execution\"}"
+        },
+        {
+          "check": "approve works",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "approved execute is a DRY RUN (no infrastructure change)",
+          "status": "PASS",
+          "detail": "{'dry_run': True, 'message': 'Would perform restart on database-service. No change was made.'}"
+        }
+      ],
+      "status": "PASS",
+      "seconds": 37.9
+    },
+    {
+      "scenario": "9. Intermittent failures (payment-service flaky 50%)",
+      "checks": [
+        {
+          "check": "incident auto-created by detector",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "anomaly type http_5xx_spike on payment-service",
+          "status": "PASS",
+          "detail": "[('checkout-service', 'http_5xx_spike'), ('payment-service', 'http_5xx_spike'), ('user-service', 'http_5xx_spike')]"
+        },
+        {
+          "check": "incident has id, severity, window, status",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "investigation triggered automatically (status rca_complete)",
+          "status": "PASS",
+          "detail": "rca_complete"
+        },
+        {
+          "check": "pipeline steps all ok",
+          "status": "PASS",
+          "detail": "[{'step': 'correlate', 'status': 'ok', 'ms': 381}, {'step': 'graph_build', 'status': 'ok', 'ms': 21}, {'step': 'rca_rank', 'status': 'ok', 'ms': 5}, {'step': 'graph_rag_retrieve', 'status': 'ok', 'ms': 4}]"
+        },
+        {
+          "check": "top cause payment-service",
+          "status": "PASS",
+          "detail": "[('payment-service', 0.899), ('checkout-service', 0.305), ('user-service', 0.18)]"
+        },
+        {
+          "check": "intermittent failure log cited",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "check": "runbook steps attached to recommendation",
+          "status": "PASS",
+          "detail": ""
+        }
+      ],
+      "status": "PASS",
+      "seconds": 37.9
+    }
+  ]
+}

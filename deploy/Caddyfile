@@ -1,0 +1,11 @@
+# Automatic HTTPS (Let's Encrypt) in front of TraceMind. Replace the hostname; DNS must point at this host.
+tracemind.example.com {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+	# OTLP exporters and the dashboard both go through the proxy
+	reverse_proxy tracemind:8000
+}

@@ -1,0 +1,480 @@
+{
+ "generated_at": "2026-11-28T13:32:08+0000",
+ "environment": "python 3.12.3 on Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+ "kind": "controlled SIMULATED scenarios (tests/synth.py); in-memory graph; LLM not used (deterministic engine only)",
+ "scenario_grid": "{db_down, payment_500, latency} x 5 seeds x rps {4,8} x logs-with/without trace ids, plus no-fault runs",
+ "rca": {
+  "n_scenarios": 80,
+  "n_with_ground_truth": 60,
+  "top1_accuracy_all": 1.0,
+  "top1_accuracy_when_answered": 1.0,
+  "top3_accuracy": 1.0,
+  "abstention_rate": 0.0,
+  "incorrect_diagnosis_rate": 0.0,
+  "counts": {
+   "correct_top1": 60,
+   "incorrect": 0,
+   "inconclusive": 0
+  },
+  "false_positive_rate": 0.0,
+  "n_no_incident_scenarios": 20,
+  "mttd_s": {
+   "n": 60,
+   "mean": 1.67,
+   "median": 2.0
+  },
+  "rca_latency_ms": {
+   "n": 60,
+   "mean": 62.8,
+   "median": 62.9,
+   "max": 136.3
+  }
+ },
+ "rca_by_scenario": {
+  "db_down": {
+   "n_scenarios": 20,
+   "n_with_ground_truth": 20,
+   "top1_accuracy_all": 1.0,
+   "top1_accuracy_when_answered": 1.0,
+   "top3_accuracy": 1.0,
+   "abstention_rate": 0.0,
+   "incorrect_diagnosis_rate": 0.0,
+   "counts": {
+    "correct_top1": 20,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": null,
+   "n_no_incident_scenarios": 0,
+   "mttd_s": {
+    "n": 20,
+    "mean": 2.0,
+    "median": 2.0
+   },
+   "rca_latency_ms": {
+    "n": 20,
+    "mean": 66.8,
+    "median": 64.7,
+    "max": 136.3
+   }
+  },
+  "payment_500": {
+   "n_scenarios": 20,
+   "n_with_ground_truth": 20,
+   "top1_accuracy_all": 1.0,
+   "top1_accuracy_when_answered": 1.0,
+   "top3_accuracy": 1.0,
+   "abstention_rate": 0.0,
+   "incorrect_diagnosis_rate": 0.0,
+   "counts": {
+    "correct_top1": 20,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": null,
+   "n_no_incident_scenarios": 0,
+   "mttd_s": {
+    "n": 20,
+    "mean": 2.0,
+    "median": 2.0
+   },
+   "rca_latency_ms": {
+    "n": 20,
+    "mean": 67.7,
+    "median": 69.0,
+    "max": 123.8
+   }
+  },
+  "latency": {
+   "n_scenarios": 20,
+   "n_with_ground_truth": 20,
+   "top1_accuracy_all": 1.0,
+   "top1_accuracy_when_answered": 1.0,
+   "top3_accuracy": 1.0,
+   "abstention_rate": 0.0,
+   "incorrect_diagnosis_rate": 0.0,
+   "counts": {
+    "correct_top1": 20,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": null,
+   "n_no_incident_scenarios": 0,
+   "mttd_s": {
+    "n": 20,
+    "mean": 1.0,
+    "median": 1.0
+   },
+   "rca_latency_ms": {
+    "n": 20,
+    "mean": 54.0,
+    "median": 51.4,
+    "max": 109.7
+   }
+  },
+  "no_fault": {
+   "n_scenarios": 20,
+   "n_with_ground_truth": 0,
+   "top1_accuracy_all": null,
+   "top1_accuracy_when_answered": null,
+   "top3_accuracy": null,
+   "abstention_rate": null,
+   "incorrect_diagnosis_rate": null,
+   "counts": {
+    "correct_top1": 0,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": 0.0,
+   "n_no_incident_scenarios": 20,
+   "mttd_s": {
+    "n": 0,
+    "mean": null,
+    "median": null
+   },
+   "rca_latency_ms": {
+    "n": 0,
+    "mean": null,
+    "median": null,
+    "max": null
+   }
+  }
+ },
+ "missed_detections_fixed_weights": 0,
+ "ablations_same_scenarios": {
+  "fixed_weights (default)": {
+   "n_scenarios": 80,
+   "n_with_ground_truth": 60,
+   "top1_accuracy_all": 1.0,
+   "top1_accuracy_when_answered": 1.0,
+   "top3_accuracy": 1.0,
+   "abstention_rate": 0.0,
+   "incorrect_diagnosis_rate": 0.0,
+   "counts": {
+    "correct_top1": 60,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": 0.0,
+   "n_no_incident_scenarios": 20,
+   "mttd_s": {
+    "n": 60,
+    "mean": 1.67,
+    "median": 2.0
+   },
+   "rca_latency_ms": {
+    "n": 60,
+    "mean": 62.8,
+    "median": 62.9,
+    "max": 136.3
+   }
+  },
+  "no_topology_signal (graph ablation)": {
+   "n_scenarios": 80,
+   "n_with_ground_truth": 60,
+   "top1_accuracy_all": 1.0,
+   "top1_accuracy_when_answered": 1.0,
+   "top3_accuracy": 1.0,
+   "abstention_rate": 0.0,
+   "incorrect_diagnosis_rate": 0.0,
+   "counts": {
+    "correct_top1": 60,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": 0.0,
+   "n_no_incident_scenarios": 20,
+   "mttd_s": {
+    "n": 60,
+    "mean": 1.67,
+    "median": 2.0
+   },
+   "rca_latency_ms": {
+    "n": 60,
+    "mean": 63.6,
+    "median": 61.6,
+    "max": 142.8
+   }
+  },
+  "no_log_signal": {
+   "n_scenarios": 80,
+   "n_with_ground_truth": 60,
+   "top1_accuracy_all": 1.0,
+   "top1_accuracy_when_answered": 1.0,
+   "top3_accuracy": 1.0,
+   "abstention_rate": 0.0,
+   "incorrect_diagnosis_rate": 0.0,
+   "counts": {
+    "correct_top1": 60,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": 0.0,
+   "n_no_incident_scenarios": 20,
+   "mttd_s": {
+    "n": 60,
+    "mean": 1.67,
+    "median": 2.0
+   },
+   "rca_latency_ms": {
+    "n": 60,
+    "mean": 56.2,
+    "median": 61.8,
+    "max": 83.5
+   }
+  },
+  "equal_weights": {
+   "n_scenarios": 80,
+   "n_with_ground_truth": 60,
+   "top1_accuracy_all": 1.0,
+   "top1_accuracy_when_answered": 1.0,
+   "top3_accuracy": 1.0,
+   "abstention_rate": 0.0,
+   "incorrect_diagnosis_rate": 0.0,
+   "counts": {
+    "correct_top1": 60,
+    "incorrect": 0,
+    "inconclusive": 0
+   },
+   "false_positive_rate": 0.0,
+   "n_no_incident_scenarios": 20,
+   "mttd_s": {
+    "n": 60,
+    "mean": 1.67,
+    "median": 2.0
+   },
+   "rca_latency_ms": {
+    "n": 60,
+    "mean": 57.0,
+    "median": 57.7,
+    "max": 105.2
+   }
+  }
+ },
+ "detectors_simulated_series": {
+  "simulated": true,
+  "seeds_per_scenario": 20,
+  "series_length": 120,
+  "warmup_points": 30,
+  "scenarios": {
+   "stable": {
+    "threshold(1.5x baseline)": {
+     "precision": null,
+     "recall": null,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": null,
+     "detected_fraction": null,
+     "fp_total": 0
+    },
+    "ewma": {
+     "precision": 0.0,
+     "recall": null,
+     "false_positive_rate": 0.07,
+     "detection_delay_points": null,
+     "detected_fraction": null,
+     "fp_total": 169
+    },
+    "cusum": {
+     "precision": 0.0,
+     "recall": null,
+     "false_positive_rate": 0.003,
+     "detection_delay_points": null,
+     "detected_fraction": null,
+     "fp_total": 7
+    },
+    "seasonal_decomposition": {
+     "precision": null,
+     "recall": null,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": null,
+     "detected_fraction": null,
+     "fp_total": 0
+    },
+    "isolation_forest": {
+     "precision": 0.0,
+     "recall": null,
+     "false_positive_rate": 0.054,
+     "detection_delay_points": null,
+     "detected_fraction": null,
+     "fp_total": 129
+    }
+   },
+   "spike": {
+    "threshold(1.5x baseline)": {
+     "precision": 1.0,
+     "recall": 0.983,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": 0.05,
+     "detected_fraction": 1,
+     "fp_total": 0
+    },
+    "ewma": {
+     "precision": 0.306,
+     "recall": 1.0,
+     "false_positive_rate": 0.066,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 155
+    },
+    "cusum": {
+     "precision": 0.892,
+     "recall": 1.0,
+     "false_positive_rate": 0.004,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 10
+    },
+    "seasonal_decomposition": {
+     "precision": 0.975,
+     "recall": 1.0,
+     "false_positive_rate": 0.001,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 2
+    },
+    "isolation_forest": {
+     "precision": 0.344,
+     "recall": 1.0,
+     "false_positive_rate": 0.054,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 127
+    }
+   },
+   "persistent_shift": {
+    "threshold(1.5x baseline)": {
+     "precision": null,
+     "recall": 0.0,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": null,
+     "detected_fraction": 0,
+     "fp_total": 0
+    },
+    "ewma": {
+     "precision": 0.869,
+     "recall": 0.494,
+     "false_positive_rate": 0.039,
+     "detection_delay_points": 0.5,
+     "detected_fraction": 1,
+     "fp_total": 55
+    },
+    "cusum": {
+     "precision": 1.0,
+     "recall": 0.776,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": 0.85,
+     "detected_fraction": 1,
+     "fp_total": 0
+    },
+    "seasonal_decomposition": {
+     "precision": null,
+     "recall": 0.0,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": null,
+     "detected_fraction": 0,
+     "fp_total": 0
+    },
+    "isolation_forest": {
+     "precision": 0.95,
+     "recall": 0.922,
+     "false_positive_rate": 0.036,
+     "detection_delay_points": 0.05,
+     "detected_fraction": 1,
+     "fp_total": 50
+    }
+   },
+   "seasonal": {
+    "threshold(1.5x baseline)": {
+     "precision": 1.0,
+     "recall": 0.725,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 0
+    },
+    "ewma": {
+     "precision": 0.783,
+     "recall": 0.45,
+     "false_positive_rate": 0.005,
+     "detection_delay_points": 0,
+     "detected_fraction": 0.75,
+     "fp_total": 11
+    },
+    "cusum": {
+     "precision": 0.567,
+     "recall": 0.5,
+     "false_positive_rate": 0.007,
+     "detection_delay_points": 0.85,
+     "detected_fraction": 1,
+     "fp_total": 18
+    },
+    "seasonal_decomposition": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "false_positive_rate": 0.0,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 0
+    },
+    "isolation_forest": {
+     "precision": 0.347,
+     "recall": 0.85,
+     "false_positive_rate": 0.03,
+     "detection_delay_points": 0.167,
+     "detected_fraction": 0.9,
+     "fp_total": 70
+    }
+   },
+   "sparse": {
+    "threshold(1.5x baseline)": {
+     "precision": 0.732,
+     "recall": 1.0,
+     "false_positive_rate": 0.078,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 156
+    },
+    "ewma": {
+     "precision": 0.76,
+     "recall": 1.0,
+     "false_positive_rate": 0.071,
+     "detection_delay_points": 0,
+     "detected_fraction": 1,
+     "fp_total": 141
+    },
+    "cusum": {
+     "precision": 0.965,
+     "recall": 0.995,
+     "false_positive_rate": 0.007,
+     "detection_delay_points": 0.1,
+     "detected_fraction": 1,
+     "fp_total": 15
+    },
+    "seasonal_decomposition": {
+     "precision": 0.25,
+     "recall": 0.003,
+     "false_positive_rate": 0.002,
+     "detection_delay_points": 15.25,
+     "detected_fraction": 0.2,
+     "fp_total": 4
+    },
+    "isolation_forest": {
+     "precision": 0.701,
+     "recall": 0.897,
+     "false_positive_rate": 0.059,
+     "detection_delay_points": 2.3,
+     "detected_fraction": 1,
+     "fp_total": 117
+    }
+   }
+  },
+  "note": "Synthetic data with Gaussian noise; results show relative behaviour on these scenarios only. Evaluate on your own labelled incidents before changing production detection."
+ },
+ "limitations": [
+  "Synthetic faults on one 4-service topology: not evidence of accuracy on real systems.",
+  "On this grid ALL configurations (fixed, no-topology, no-log, equal weights) score identically: these single-origin chains are too easy to separate them. Add harder labelled scenarios (concurrent faults, red-herring deployments, missing telemetry) before drawing any conclusion about weights or the graph signal.",
+  "Weights were not tuned here, so there is no tuning/evaluation split; do not tune and report on the same scenarios.",
+  "Detection delay is simulated time between fault start and first incident (1 s evaluation steps).",
+  "LLM factual accuracy needs a real model: run scripts/verify_ollama.py and label claims."
+ ]
+}
