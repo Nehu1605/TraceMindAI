@@ -1,0 +1,49 @@
+# Production-shaped deployment: TraceMind (auth ON) + Neo4j + Caddy (HTTPS). Secrets come from files, never from the image.
+#   mkdir secrets && openssl rand -hex 32 > secrets/auth_secret && echo 'a-strong-admin-password' > secrets/admin_password && echo 'neo4j-pw' > secrets/neo4j_password && echo 'neo4j/neo4j-pw' > secrets/neo4j_auth
+#   docker compose -f docker-compose.prod.yml up -d --build
+# NOT verified in the build sandbox (no Docker there; NEO4J_AUTH_FILE needs a recent neo4j:5 image): run `curl -fsS https://<host>/api/health` after start-up.
+services:
+  tracemind:
+    build: .
+    environment:
+      AUTH_ENABLED: "true"
+      BEHIND_TLS_PROXY: "true"
+      FORWARDED_ALLOW_IPS: "*"
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+      AUTH_SECRET_FILE: /run/secrets/auth_secret
+      DB_PATH: /data/tracemind.db
+      AUTH_DB_PATH: /data/tracemind-auth.db
+      WORKSPACE_DB_DIR: /data/workspaces
+      GRAPH_BACKEND: neo4j
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD_FILE: /run/secrets/neo4j_password
+      RETENTION_DAYS: "14"
+      JOBS_WORKERS: "2"
+    secrets: [admin_password, auth_secret, neo4j_password]
+    volumes: [tm_data:/data]
+    depends_on: [neo4j]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH_FILE: /run/secrets/neo4j_auth
+    volumes: [neo4j_data:/data]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", caddy_data:/data]
+    depends_on: [tracemind]
+    restart: unless-stopped
+secrets:
+  admin_password: {file: ./secrets/admin_password}
+  auth_secret: {file: ./secrets/auth_secret}
+  neo4j_password: {file: ./secrets/neo4j_password}
+  neo4j_auth: {file: ./secrets/neo4j_auth}
+volumes: {tm_data: {}, neo4j_data: {}, caddy_data: {}}

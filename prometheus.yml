@@ -1,0 +1,6 @@
+global: {scrape_interval: 5s}
+scrape_configs:
+  # demo services expose /metrics with a `service` label (host.docker.internal = your machine when Prometheus runs in Docker)
+  - job_name: tracemind-demo
+    static_configs:
+      - targets: ["host.docker.internal:8101","host.docker.internal:8102","host.docker.internal:8103","host.docker.internal:8104"]
